@@ -91,3 +91,12 @@ Each page ends with a small `<script>` that renders its content from `MC.db` and
 | Basil Ehab | 2306023 |
 | Masoud Mahmoud | 2306085 |
 | Sameh Mahmoud | 2306012 |
+
+## Work split
+
+| Member | Part |
+| --- | --- |
+| Member 1 | Public pages: home, sign in, register, doctor directory and doctor profile — layout, search and filtering, and the booking form |
+| Member 2 | Booking rules and the patient area: appointments, the smart queue, profile and the medical record |
+| Member 3 | The clinic day: reception desk, waiting-room screen, the doctor's workspace, patients, prescriptions and treatment plans |
+| Member 4 | Admin panel and working hours, the shared data layer and styling, and testing the four roles end to end |
