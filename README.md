@@ -82,3 +82,12 @@ Each page ends with a small `<script>` that renders its content from `MC.db` and
 - There is no back end: all the data lives in `localStorage` under the key `medicare_demo_v1`, and the session under `medicare_session_v1`.
 - The footer has a **Reset demo data** button that returns everything to its default state.
 - The passwords here are for display only (plain text) because this is demo data in the browser, and it is not a pattern to repeat in a real project.
+
+## Team
+
+| Name | University ID |
+| --- | --- |
+| Mohamed Nader | 2306110 |
+| Basil Ehab | 2306023 |
+| Masoud Mahmoud | 2306085 |
+| Sameh Mahmoud | 2306012 |
