@@ -1,88 +1,84 @@
-# MediCare — عيادة رقمية بـ HTML / CSS / JavaScript
+# MediCare — a digital clinic in HTML / CSS / JavaScript
 
-منصة عيادة رقمية كاملة (حجز مواعيد، طابور ذكي بـ QR، سجلات طبية وروشتات وخطط علاجية)
-مبنية بـ **HTML + CSS + JavaScript** بس، من غير أي سيرفر أو قاعدة بيانات أو فريمورك.
+A complete digital clinic platform (appointment booking, a QR smart queue, medical records, prescriptions and treatment plans) built with **HTML + CSS + JavaScript** only — no server, no database and no framework.
 
-كل حاجة بتشتغل في المتصفح: البيانات التجريبية (تخصصات، أطباء، مرضى، مواعيد، تذاكر، سجلات، محتوى الموقع)
-موجودة في ملفات JavaScript، والمنطق كله JS — الحجز، تسجيل الحضور، أرقام التذاكر، الروشتة،
-الخطة العلاجية، لوحة الإدارة — والحالة بتتخزن في `localStorage` عند المستخدم.
+Everything runs in the browser: the demo data (specialties, doctors, patients, appointments, tickets, records, site content) lives in JavaScript files, all the logic is JS — booking, check-in, ticket numbers, prescription, treatment plan, admin panel — and the state is stored in the user's `localStorage`.
 
-## طريقة التشغيل
+## How to run it
 
-أسهل طريقة: افتح `index.html` بالدبل كليك.
+The easiest way: open `index.html` by double-clicking it.
 
-الأفضل (عشان كل الصفحات تشتغل بنفس الجلسة والبيانات): شغّل سيرفر محلي بسيط من فولدر المشروع:
+The better way (so every page shares the same session and data): run a small local server from the project folder:
 
 ```bash
 python3 -m http.server 8080
 ```
 
-وبعدين افتح `http://localhost:8080/`.
+Then open `http://localhost:8080/`.
 
-## حسابات التجربة
+## Demo accounts
 
-| الدور | البريد | كلمة المرور |
+| Role | Email | Password |
 | --- | --- | --- |
-| مريض | patient@medicare.com | Patient@123 |
-| طبيب | dr.ahmed@medicare.com | Doctor@123 |
-| موظف استقبال | reception@medicare.com | Reception@123 |
-| مدير النظام | admin@medicare.com | Admin@123 |
+| Patient | patient@medicare.com | Patient@123 |
+| Doctor | dr.ahmed@medicare.com | Doctor@123 |
+| Receptionist | reception@medicare.com | Reception@123 |
+| Admin | admin@medicare.com | Admin@123 |
 
-في صفحة الدخول فيه كروت للـ 4 حسابات، الضغط عليها بيملا البيانات أوتوماتيك.
+The login page shows a card for each of the 4 accounts; clicking one fills the fields automatically.
 
-## الصفحات
+## Pages
 
-| الملف | الصفحة |
+| File | Page |
 | --- | --- |
-| `index.html` | الصفحة الرئيسية (هيرو + حجز سريع + أطباء + آراء مرضى + أسئلة شائعة) |
-| `login.html` / `register.html` | تسجيل الدخول / إنشاء حساب مريض |
-| `doctors.html` | دليل الأطباء مع بحث وتصفية بالتخصص والسعر |
-| `doctor.html` | ملف الطبيب + اختيار اليوم والوقت وتأكيد الحجز |
-| `appointments.html` | مواعيدي / كل الحجوزات حسب الصلاحية + إلغاء + تسجيل حضور |
-| `queue.html` | الطابور الذكي للمريض (رمز QR + التذكرة النشطة + تذاكر اليوم) |
-| `queue-desk.html` | مكتب الاستقبال: إصدار تذاكر، نداء التالي، تغيير حالة التذكرة |
-| `tv.html` | شاشة صالة الانتظار (أرقام التذاكر بس) |
-| `records.html` | السجل الطبي والتشخيصات |
-| `workspace.html` | عيادة الطبيب: توثيق الكشف + الروشتة + الخطة العلاجية |
-| `patients.html` | دليل المرضى |
-| `profile.html` | الملف الشخصي وتعديل البيانات |
-| `prescriptions.html` | الروشتات الرقمية |
-| `treatment-plans.html` | الخطط العلاجية |
-| `admin.html` | لوحة الإدارة: أطباء، تخصصات، استقبال، إشعارات، شركاء، أسئلة شائعة، آراء مرضى |
-| `working-hours.html` | ساعات عمل الأطباء الأسبوعية |
-| `access-denied.html` / `privacy.html` | غير مصرح / سياسة الخصوصية |
+| `index.html` | Home (hero + quick booking + doctors + patient reviews + FAQ) |
+| `login.html` / `register.html` | Sign in / create a patient account |
+| `doctors.html` | Doctor directory with search and filtering by specialty and fee |
+| `doctor.html` | Doctor profile + choosing a day and time and confirming the booking |
+| `appointments.html` | My appointments / all bookings by role + cancel + check-in |
+| `queue.html` | The patient's smart queue (QR code + active ticket + today's tickets) |
+| `queue-desk.html` | Reception desk: issue tickets, call the next one, change a ticket's status |
+| `tv.html` | Waiting-room screen (ticket numbers only) |
+| `records.html` | Medical record and diagnoses |
+| `workspace.html` | Doctor's clinic: documenting the visit + prescription + treatment plan |
+| `patients.html` | Patient directory |
+| `profile.html` | Profile and editing your details |
+| `prescriptions.html` | Digital prescriptions |
+| `treatment-plans.html` | Treatment plans |
+| `admin.html` | Admin panel: doctors, specialties, reception, notifications, partners, FAQ, patient reviews |
+| `working-hours.html` | Doctors' weekly working hours |
+| `access-denied.html` / `privacy.html` | Not authorized / privacy policy |
 
-## شكل الكود
+## Code layout
 
 ```
-index.html … (كل صفحة HTML مستقلة)
+index.html … (every page is a standalone HTML file)
 assets/
-  css/medicare.css      ستايل المشروع (Tailwind مبني مسبقاً)
-  css/site.css          ثيم MediCare (ألوان، هيرو، كروت زجاجية، فوتر)
-  js/data.js            البيانات التجريبية (تخصصات، أطباء، مرضى، مواعيد، تذاكر، سجلات، محتوى الموقع)
-  js/store.js           طبقة البيانات: قراءة/كتابة في localStorage + منطق الحجز والطابور والسجل
-  js/app.js             أدوات مشتركة + الهيدر والفوتر ومساعد الأعراض + حماية الصفحات بالصلاحيات
-  js/medicare-icons.js  أيقونات SVG محلية
-  js/medicare-qr.js     رسم رمز QR كـ SVG
-  js/medicare-bot3d.js  المساعد الطبي ثلاثي الأبعاد
-  js/site.js            تفاعلات الواجهة (قوائم منسدلة، تقويم، إشعارات، توست)
+  css/medicare.css      project stylesheet (prebuilt Tailwind)
+  css/site.css          MediCare theme (colours, hero, glass cards, footer)
+  js/data.js            demo data (specialties, doctors, patients, appointments, tickets, records, site content)
+  js/store.js           data layer: reading/writing localStorage + booking, queue and record logic
+  js/app.js             shared helpers + header, footer, symptoms assistant + page guards by role
+  js/medicare-icons.js  local SVG icons
+  js/medicare-qr.js     draws a QR code as SVG
+  js/medicare-bot3d.js  the 3D medical assistant
+  js/site.js            UI interactions (dropdowns, calendar, notifications, toast)
   img/hero-doctor.jpg
   lib/three.min.js
 ```
 
-كل صفحة فيها `<script>` صغير في آخرها بيرسم محتواها من `MC.db` وبيتعامل مع الأحداث،
-والهيدر والفوتر والمساعد بيتحطوا تلقائياً عن طريق `MC.shell()` حسب صلاحية المستخدم.
+Each page ends with a small `<script>` that renders its content from `MC.db` and handles the events, and the header, footer and assistant are injected automatically by `MC.shell()` according to the user's role.
 
-## قواعد العمل
+## Business rules
 
-- الحجز للمرضى بس، وبيتحقق من: يوم عمل الطبيب، ساعات العمل، شبكة المواعيد (مدة الكشف)، ممنوع حجز نفس الوقت مرتين، وممنوع تاريخ سابق.
-- تسجيل الحضور بيصدر رقم تذكرة `Q-001` تصاعدي، والطابور بيمشي: في الانتظار ← تم النداء ← داخل الكشف ← مكتمل.
-- شاشة الانتظار بتعرض أرقام التذاكر فقط بدون أسماء المرضى.
-- الطبيب بس اللي بيوثّق الكشف، والروشتة والخطة العلاجية بيتولّدوا من نفس الشاشة.
-- لوحة الإدارة: إضافة طبيب/تخصص/موظف استقبال، إرسال إشعارات، تعديل شركاء وأسئلة شائعة وآراء مرضى.
+- Booking is for patients only, and it validates: the doctor's working day, the working hours, the appointment grid (visit duration), no double booking of the same slot, and no past date.
+- Check-in issues an incrementing `Q-001` ticket number, and the queue moves: waiting → called → in the visit → completed.
+- The waiting-room screen shows ticket numbers only, with no patient names.
+- Only the doctor documents the visit, and the prescription and the treatment plan are generated from the same screen.
+- Admin panel: add a doctor / specialty / receptionist, send notifications, edit partners, FAQ and patient reviews.
 
-## ملاحظات
+## Notes
 
-- مفيش باك-إند: كل البيانات في `localStorage` تحت المفتاح `medicare_demo_v1`، والجلسة في `medicare_session_v1`.
-- في الفوتر زر **إعادة تعيين البيانات التجريبية** بيرجّع كل حاجة لحالتها الافتراضية.
-- كلمات المرور هنا للعرض بس (نص صريح) لأنها بيانات تجريبية على المتصفح، ومش طريقة تتكرر في مشروع حقيقي.
+- There is no back end: all the data lives in `localStorage` under the key `medicare_demo_v1`, and the session under `medicare_session_v1`.
+- The footer has a **Reset demo data** button that returns everything to its default state.
+- The passwords here are for display only (plain text) because this is demo data in the browser, and it is not a pattern to repeat in a real project.
