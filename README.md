@@ -1,102 +1,220 @@
-# MediCare — a digital clinic in HTML / CSS / JavaScript
+# Medicare Web Project
 
-A complete digital clinic platform (appointment booking, a QR smart queue, medical records, prescriptions and treatment plans) built with **HTML + CSS + JavaScript** only — no server, no database and no framework.
+منصة عيادات متكاملة: حجز مواعيد بدون تضارب، طابور ذكي بـ QR Code، سجلات طبية وروشتات رقمية وخطط علاجية، ولوحة إدارة كاملة — بواجهة عربية كاملة (RTL) مبنية بـ HTML/CSS/JavaScript، وباك-إند حقيقي مبني بـ **Node.js + Express** وقاعدة بيانات **SQLite**.
 
-Everything runs in the browser: the demo data (specialties, doctors, patients, appointments, tickets, records, site content) lives in JavaScript files, all the logic is JS — booking, check-in, ticket numbers, prescription, treatment plan, admin panel — and the state is stored in the user's `localStorage`.
+المشروع مش نسخة تعمل في المتصفح بس: كل البيانات (المستخدمين، المواعيد، التذاكر، السجلات، الروشتات، المحتوى) متخزنة في قاعدة بيانات SQLite على السيرفر، وكل عملية بتمر على REST API بيتحقق من الصلاحيات وقواعد العمل قبل ما يحفظها.
 
-## How to run it
+---
 
-The easiest way: open `index.html` by double-clicking it.
+## 1) المتطلبات
 
-The better way (so every page shares the same session and data): run a small local server from the project folder:
+| المتطلب | التفاصيل |
+| --- | --- |
+| Node.js | **22.5 أو أحدث** (مفضّل) — بيستخدم `node:sqlite` المدمج فمش محتاج أي مكاتب native أو compiler |
+| Node.js 18/20 | مدعوم كمان، بس لازم يتثبت `better-sqlite3` (موجود في `optionalDependencies` وبيتثبت تلقائيًا مع `npm install`) |
+| المتصفح | Chrome / Edge / Firefox حديث |
+
+مفيش أي حاجة تانية مطلوبة: مفيش SQL Server، مفيش IIS، مفيش إعدادات.
+
+## 2) طريقة التشغيل
 
 ```bash
-python3 -m http.server 8080
+npm install
+npm start
 ```
 
-Then open `http://localhost:8080/`.
+بعدها افتح: **http://localhost:3000**
 
-## Demo accounts
+- أول تشغيل بيعمل قاعدة البيانات `data/medicare.db` تلقائيًا وبيزرع فيها البيانات التجريبية.
+- لتغيير البورت: `PORT=4000 npm start` (على Windows: `set PORT=4000 && npm start`).
+- لإعادة زرع البيانات التجريبية من جديد: `npm run seed` أو زرار **«إعادة تعيين البيانات التجريبية»** اللي في فوتر الموقع.
 
-| Role | Email | Password |
+> ملاحظة: هتلاقي سطر `ExperimentalWarning` من `node:sqlite` عند التشغيل — ده طبيعي في نسخ Node الحالية ومش بيأثر على الشغل.
+
+### حسابات الدخول التجريبية
+
+| الصلاحية | البريد | كلمة المرور |
 | --- | --- | --- |
-| Patient | patient@medicare.com | Patient@123 |
-| Doctor | dr.ahmed@medicare.com | Doctor@123 |
-| Receptionist | reception@medicare.com | Reception@123 |
-| Admin | admin@medicare.com | Admin@123 |
+| مدير النظام | `admin@medicare.com` | `Admin@123` |
+| موظف الاستقبال | `reception@medicare.com` | `Reception@123` |
+| طبيب | `dr.ahmed@medicare.com` | `Doctor@123` |
+| مريض | `patient@medicare.com` | `Patient@123` |
 
-The login page shows a card for each of the 4 accounts; clicking one fills the fields automatically.
+فيه كمان طبيبين (`dr.sara@medicare.com` و `dr.omar@medicare.com`) و3 مرضى تانيين، كلهم بنفس كلمة مرور دورهم.
 
-## Pages
+---
 
-| File | Page |
-| --- | --- |
-| `index.html` | Home (hero + quick booking + doctors + patient reviews + FAQ) |
-| `login.html` / `register.html` | Sign in / create a patient account |
-| `doctors.html` | Doctor directory with search and filtering by specialty and fee |
-| `doctor.html` | Doctor profile + choosing a day and time and confirming the booking |
-| `appointments.html` | My appointments / all bookings by role + cancel + check-in |
-| `queue.html` | The patient's smart queue (QR code + active ticket + today's tickets) |
-| `queue-desk.html` | Reception desk: issue tickets, call the next one, change a ticket's status |
-| `tv.html` | Waiting-room screen (ticket numbers only) |
-| `records.html` | Medical record and diagnoses |
-| `workspace.html` | Doctor's clinic: documenting the visit + prescription + treatment plan |
-| `patients.html` | Patient directory |
-| `profile.html` | Profile and editing your details |
-| `prescriptions.html` | Digital prescriptions |
-| `treatment-plans.html` | Treatment plans |
-| `admin.html` | Admin panel: doctors, specialties, reception, notifications, partners, FAQ, patient reviews |
-| `working-hours.html` | Doctors' weekly working hours |
-| `access-denied.html` / `privacy.html` | Not authorized / privacy policy |
-
-## Code layout
+## 3) هيكل المشروع
 
 ```
-index.html … (every page is a standalone HTML file)
-assets/
-  css/medicare.css      project stylesheet (prebuilt Tailwind)
-  css/site.css          MediCare theme (colours, hero, glass cards, footer)
-  js/data.js            demo data (specialties, doctors, patients, appointments, tickets, records, site content)
-  js/store.js           data layer: reading/writing localStorage + booking, queue and record logic
-  js/app.js             shared helpers + header, footer, symptoms assistant + page guards by role
-  js/medicare-icons.js  local SVG icons
-  js/medicare-qr.js     draws a QR code as SVG
-  js/medicare-bot3d.js  the 3D medical assistant
-  js/site.js            UI interactions (dropdowns, calendar, notifications, toast)
-  img/hero-doctor.jpg
-  lib/three.min.js
+medicare/
+├── server.js                  نقطة التشغيل: Express + حقن لقطة البيانات في الصفحات + حماية الصفحات
+├── package.json
+├── data/medicare.db           قاعدة البيانات (بتتعمل تلقائيًا)
+├── src/
+│   ├── db.js                  طبقة الوصول للبيانات (node:sqlite / better-sqlite3)
+│   ├── schema.sql             مخطط قاعدة البيانات كامل (جداول + قيود + فهارس)
+│   ├── seed-data.js           البيانات التجريبية
+│   ├── seed.js                زرع البيانات + تحديث تواريخ الديمو
+│   ├── auth.js                تشفير كلمات المرور (scrypt) + الجلسات + حماية المسارات
+│   ├── time.js                أدوات التاريخ والوقت
+│   ├── errors.js              أخطاء متحكم فيها بكود HTTP ورسالة عربية
+│   ├── services/              طبقة الأعمال (BLL): المواعيد، الطابور، السجل الطبي، الكتالوج، الإدارة
+│   └── routes/api.js          طبقة الـ Controllers: كل مسارات REST API
+└── public/                    الواجهة (19 صفحة + CSS + JS + الصور)
+    ├── *.html
+    └── assets/js/store.js     عميل البيانات: قراءة من اللقطة + fetch على الـ API
 ```
 
-Each page ends with a small `<script>` that renders its content from `MC.db` and handles the events, and the header, footer and assistant are injected automatically by `MC.shell()` according to the user's role.
+الفصل بين الطبقات: **Routes (Controllers) → Services (Business Logic) → db.js (Data Access) → SQLite**، والواجهة ملهاش أي وصول مباشر لقاعدة البيانات.
 
-## Business rules
+---
 
-- Booking is for patients only, and it validates: the doctor's working day, the working hours, the appointment grid (visit duration), no double booking of the same slot, and no past date.
-- Check-in issues an incrementing `Q-001` ticket number, and the queue moves: waiting → called → in the visit → completed.
-- The waiting-room screen shows ticket numbers only, with no patient names.
-- Only the doctor documents the visit, and the prescription and the treatment plan are generated from the same screen.
-- Admin panel: add a doctor / specialty / receptionist, send notifications, edit partners, FAQ and patient reviews.
+## 4) قاعدة البيانات
 
-## Notes
+| الجدول | المحتوى | أهم القيود |
+| --- | --- | --- |
+| `users` | كل الحسابات (4 صلاحيات) | البريد unique، كلمة المرور `password_hash` مشفرة، `role` محصور في 4 قيم |
+| `sessions` | جلسات الدخول | توكن عشوائي + تاريخ انتهاء |
+| `specializations` | التخصصات | الاسم unique |
+| `doctors` | الأطباء (مرتبطين بحساب مستخدم) | `user_id` unique، `specialization_id` → `ON DELETE RESTRICT` |
+| `working_hours` | ساعات العمل الأسبوعية | `start_time < end_time`، مدة الكشف بين 5 و240 دقيقة، unique (طبيب، يوم، بداية) |
+| `patients` | المرضى | `user_id` unique، النوع Male/Female |
+| `appointments` | المواعيد | `end_time > start_time`، **فهرس unique جزئي** بيمنع حجز نفس السلوت مرتين لنفس الطبيب (ما عدا الملغي) |
+| `queue_tickets` | تذاكر الطابور | `appointment_id` unique، unique (تاريخ، رقم الدور)، الحالة من 6 قيم |
+| `medical_records` | السجل الطبي | `appointment_id` unique (كشف واحد = سجل واحد)، الأعراض والتشخيص إجباريين |
+| `prescriptions` + `prescription_items` | الروشتة وبنودها | حذف الروشتة بيحذف بنودها `ON DELETE CASCADE` |
+| `treatment_plans` | الخطط العلاجية | `end_date >= start_date` |
+| `notifications` / `partners` / `faqs` / `testimonials` | محتوى الموقع | — |
+| `app_meta` | بيانات تشغيلية (تاريخ آخر زرع للديمو) | — |
 
-- There is no back end: all the data lives in `localStorage` under the key `medicare_demo_v1`, and the session under `medicare_session_v1`.
-- The footer has a **Reset demo data** button that returns everything to its default state.
-- The passwords here are for display only (plain text) because this is demo data in the browser, and it is not a pattern to repeat in a real project.
+كل العلاقات مفعّلة بـ `PRAGMA foreign_keys = ON`، والحذف محمي في الأماكن اللي بتهم: تخصص مرتبط بأطباء مينفعش يتحذف، وطبيب عنده حجوزات مينفعش يتحذف.
 
-## Team
+### قواعد العمل المطبقة في السيرفر
 
-| Name | University ID |
+1. الحجز لحساب مريض بس، والتحقق بالترتيب: الطبيب موجود ونشط → التاريخ والوقت صحيحين → مفيش حجز في الماضي (ولا وقت فات في نفس اليوم) → اليوم من أيام عمل الطبيب → الوقت جوه ساعات العمل → الوقت على شبكة المواعيد (مضاعفات مدة الكشف) → مفيش تعارض عند الطبيب → مفيش تعارض لنفس المريض → الحفظ.
+2. الإلغاء: مينفعش تلغي حجز مكتمل أو مسجل حضور، والمريض يلغي حجزه بس، والطبيب يلغي حجوزاته بس.
+3. تسجيل الحضور: في يوم الموعد فقط، ومينفعش مرتين، وبيطلع رقم دور متزايد كل يوم (`Q-001`, `Q-002`, ...).
+4. الطابور: Waiting → Called → Serving → Completed (أو Skipped)، و«نداء التالي» بيقفل الجاري كشفه ويستدعي اللي بعده.
+5. توثيق الكشف: الطبيب صاحب الحجز بس، سجل واحد لكل حجز، والروشتة والخطة بتتولدوا من نفس الشاشة في transaction واحدة، والحجز بيتحول «مكتمل».
+6. الحماية: كل مسار في الـ API بيتحقق من الصلاحية (مريض / طبيب / استقبال / مدير)، والمريض بيشوف بياناته هو بس.
+
+---
+
+## 5) REST API
+
+كل المسارات بترجع JSON بالشكل `{ ok: true, ... }` أو `{ ok: false, error: "رسالة عربية" }`. الجلسة بتشتغل بكوكي `HttpOnly` اسمه `mc_sid`.
+
+### المصادقة
+
+| Method | المسار | الصلاحية | الوظيفة |
+| --- | --- | --- | --- |
+| POST | `/api/auth/login` | عام | تسجيل الدخول وإنشاء الجلسة |
+| POST | `/api/auth/logout` | مسجل | إنهاء الجلسة |
+| POST | `/api/auth/register` | عام | إنشاء حساب مريض جديد + تسجيل الدخول |
+| GET | `/api/auth/me` | عام | المستخدم الحالي |
+
+### التخصصات والأطباء
+
+| Method | المسار | الصلاحية | الوظيفة |
+| --- | --- | --- | --- |
+| GET | `/api/specializations` | عام | كل التخصصات |
+| POST | `/api/specializations` | مدير | إضافة تخصص |
+| DELETE | `/api/specializations/:id` | مدير | حذف تخصص (ممنوع لو مرتبط بأطباء) |
+| GET | `/api/doctors` | عام | الأطباء + ساعات عملهم |
+| GET | `/api/doctors/:id` | عام | طبيب واحد |
+| GET | `/api/doctors/:id/slots?date=YYYY-MM-DD` | عام | المواعيد المتاحة لطبيب في يوم |
+| POST | `/api/doctors/:id/hours` | مدير / الطبيب نفسه | إضافة ميعاد عمل |
+| DELETE | `/api/hours/:id` | مدير / الطبيب نفسه | حذف ميعاد عمل |
+
+### المرضى والملف الشخصي
+
+| Method | المسار | الصلاحية | الوظيفة |
+| --- | --- | --- | --- |
+| GET | `/api/patients` | مدير / طبيب / استقبال | قائمة المرضى |
+| GET | `/api/patients/:id` | مسجل (المريض نفسه أو الطاقم) | بيانات مريض |
+| PATCH | `/api/profile` | مسجل | تعديل الملف الشخصي |
+
+### المواعيد
+
+| Method | المسار | الصلاحية | الوظيفة |
+| --- | --- | --- | --- |
+| GET | `/api/appointments` | مسجل | المواعيد (مقصّة حسب الصلاحية، مع فلاتر `status` / `date` / `doctorId` / `patientId`) |
+| POST | `/api/appointments` | مريض | حجز موعد |
+| POST | `/api/appointments/:id/cancel` | مسجل | إلغاء موعد |
+| POST | `/api/appointments/:id/check-in` | مدير / طبيب / استقبال | تسجيل الحضور وإصدار تذكرة |
+
+### الطابور الذكي
+
+| Method | المسار | الصلاحية | الوظيفة |
+| --- | --- | --- | --- |
+| GET | `/api/queue/today` | عام | تذاكر اليوم |
+| POST | `/api/queue/call-next` | مدير / طبيب / استقبال | نداء التذكرة التالية |
+| PATCH | `/api/tickets/:id` | مدير / طبيب / استقبال | تغيير حالة تذكرة |
+
+### السجل الطبي والروشتات والخطط
+
+| Method | المسار | الصلاحية | الوظيفة |
+| --- | --- | --- | --- |
+| GET | `/api/records?patientId=` | مدير / طبيب / مريض | السجلات الطبية |
+| GET | `/api/prescriptions?patientId=` | مدير / طبيب / مريض | الروشتات + الأدوية |
+| GET | `/api/treatment-plans?patientId=` | مدير / طبيب / مريض | الخطط العلاجية |
+| POST | `/api/records` | طبيب | توثيق الكشف + الروشتة + الخطة |
+| POST | `/api/treatment-plans/:id/complete` | مدير / طبيب | إغلاق خطة علاجية |
+
+### الإدارة والمحتوى
+
+| Method | المسار | الصلاحية | الوظيفة |
+| --- | --- | --- | --- |
+| POST | `/api/admin/doctors` | مدير | إضافة طبيب + حساب دخول |
+| PATCH | `/api/admin/doctors/:id/active` | مدير | تفعيل / إيقاف طبيب |
+| POST | `/api/admin/receptionists` | مدير | إضافة موظف استقبال |
+| POST/DELETE | `/api/admin/notifications` · `/api/admin/notifications/:id` | مدير | إضافة / حذف إشعار |
+| POST/DELETE | `/api/admin/partners` · `/api/admin/partners/:id` | مدير | إضافة وتعديل / حذف شريك |
+| POST/DELETE | `/api/admin/faqs` · `/api/admin/faqs/:id` | مدير | إضافة وتعديل / حذف سؤال شائع |
+| POST/DELETE | `/api/admin/testimonials` · `/api/admin/testimonials/:id` | مدير | إضافة وتعديل / حذف رأي مريض |
+| GET | `/api/content` | عام | الإشعارات والشركاء والأسئلة والآراء |
+| POST | `/api/demo/reset` | مسجل | إعادة زرع البيانات التجريبية |
+| GET | `/api/health` | عام | حالة السيرفر ومحرك قاعدة البيانات |
+
+---
+
+## 6) صفحات الموقع
+
+| الصفحة | الوظيفة | الصلاحية |
+| --- | --- | --- |
+| `index.html` | الرئيسية: بحث سريع، حجز مباشر، الأطباء، آراء المرضى، الأسئلة الشائعة | عام |
+| `login.html` / `register.html` | تسجيل الدخول / إنشاء حساب مريض | عام |
+| `doctors.html` / `doctor.html` | دليل الأطباء / جدول الطبيب وحجز موعد | عام (الحجز للمريض) |
+| `appointments.html` | المواعيد وإدارتها (حسب الدور) | مسجل |
+| `queue.html` / `queue-desk.html` / `tv.html` | الطابور للمريض / مكتب الاستقبال / شاشة صالة الانتظار | عام / طاقم / عام |
+| `records.html` / `prescriptions.html` / `treatment-plans.html` | السجل الطبي والروشتات والخطط | مريض / طبيب / مدير |
+| `workspace.html` | عيادة الطبيب: توثيق الكشف | طبيب |
+| `working-hours.html` | ساعات العمل الأسبوعية | طبيب / مدير |
+| `patients.html` | دليل المرضى | طبيب / استقبال / مدير |
+| `profile.html` | الملف الشخصي | مسجل |
+| `admin.html` | لوحة الإدارة والمحتوى | مدير |
+
+حماية الصفحات بتتم في السيرفر كمان، مش في المتصفح بس: أي صفحة داخلية من غير جلسة بتروح لصفحة الدخول، والصلاحية الغلط بتروح لصفحة «غير مصرح».
+
+---
+
+## 7) ملاحظات تقنية
+
+- **كلمات المرور** متشفرة بـ `crypto.scrypt` مع salt عشوائي لكل مستخدم، ومفيش أي كلمة مرور متخزنة كنص صريح.
+- **الجلسات** متخزنة في جدول `sessions` في قاعدة البيانات، والكوكي فيها التوكن بس و`HttpOnly` + `SameSite=Lax`.
+- **الواجهة** بتستقبل «لقطة بيانات» جاهزة مع كل صفحة (مقصّة حسب صلاحية المستخدم) عشان ترسم فورًا من غير طلبات إضافية، وكل تعديل بيروح للـ API بـ `fetch` وبيرجع معاه لقطة محدّثة.
+- **مفيش أي بيانات في `localStorage`** — مفيش وضع أوفلاين ولا fallback محلي.
+- **البيانات التجريبية** تواريخها نسبية بالنسبة لليوم؛ والسيرفر بيزحزح تواريخ بيانات الديمو لو فتحت المشروع في يوم تاني عشان المواعيد تفضل «النهاردة».
+- **`npm run seed`** بيمسح كل البيانات ويرجعها للأصل.
+
+---
+
+## 8) الفريق
+
+| الاسم | الرقم الجامعي |
 | --- | --- |
-| Mohamed Nader | 2306110 |
-| Basil Ehab | 2306023 |
-| Masoud Mahmoud | 2306085 |
-| Sameh Mahmoud | 2306012 |
-
-## Work split
-
-| Member | Part |
-| --- | --- |
-| Member 1 | Public pages: home, sign in, register, doctor directory and doctor profile — layout, search and filtering, and the booking form |
-| Member 2 | Booking rules and the patient area: appointments, the smart queue, profile and the medical record |
-| Member 3 | The clinic day: reception desk, waiting-room screen, the doctor's workspace, patients, prescriptions and treatment plans |
-| Member 4 | Admin panel and working hours, the shared data layer and styling, and testing the four roles end to end |
+| محمد نادر | 2306110 |
+| باسل إيهاب | 2306023 |
+| مسعود محمود | 2306085 |
+| سامح محمود | 2306012 |

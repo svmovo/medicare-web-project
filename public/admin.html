@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a2a2e'/%3E%3Cpath d='M7 18H12.5L15 12L19 24L22 15.5L24 18H29' stroke='%23c8f169' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>لوحة إدارة النظام | MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/medicare.css" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f8f7] text-[#0c292d] font-sans antialiased" data-active="admin.html">
+
+  <div id="mc-toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-3 max-w-md w-[calc(100vw-2.5rem)] sm:w-full pointer-events-none print:hidden"></div>
+  <div data-shell="header"></div>
+
+  <main class="flex-1">
+    <section class="mc-medora-page-banner text-white py-9">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#c8f169]/15 text-[#c8f169]">لوحة مدير النظام</span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white mt-2">إدارة الأطباء، موظفي الاستقبال، الإشعارات، ومحتوى المنصة</h1>
+          <p class="text-xs text-white/75 mt-1">إضافة الأطباء تتم حصرياً من هنا، كما يمكنك إرسال إشعارات فورية وتعديل محتوى الصفحة الرئيسية.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="queue-desk.html" class="px-5 py-2.5 rounded-full bg-[#c8f169] hover:bg-[#d5f682] text-[#0a2a2e] text-xs font-extrabold flex items-center gap-1.5 shadow-md transition">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span>مكتب الطابور والـ QR</span>
+          </a>
+          <a href="working-hours.html" class="mc-glass-pill hover:bg-white/15 px-4 py-2.5 rounded-full text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="clock" class="w-4 h-4 text-[#c8f169]"></i>
+            <span>مواعيد عمل الأطباء</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <!-- مؤشرات -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-[#dceae8]">
+          <div class="text-xs font-bold text-slate-500">إجمالي الحجوزات</div>
+          <div id="kpi-appointments" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-[#dceae8]">
+          <div class="text-xs font-bold text-slate-500">الأطباء المسجلون</div>
+          <div id="kpi-doctors" class="text-3xl font-extrabold text-[#145d5e] mt-1">0</div>
+          <div id="kpi-active" class="text-[11px] font-bold text-emerald-600 mt-1"></div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-[#dceae8]">
+          <div class="text-xs font-bold text-slate-500">المرضى المسجلون</div>
+          <div id="kpi-patients" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-[#dceae8]">
+          <div class="text-xs font-bold text-slate-500">الإشعارات والشركاء</div>
+          <div id="kpi-content" class="text-3xl font-extrabold text-slate-900 mt-1">0 / 0</div>
+          <div id="kpi-content-sub" class="text-[11px] font-bold text-slate-500 mt-1"></div>
+        </div>
+      </div>
+
+      <!-- فلاتر الأقسام -->
+      <div class="flex flex-wrap gap-2 bg-white p-3 rounded-2xl border border-[#dceae8]">
+        <button type="button" data-admin-filter="all" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-extrabold bg-[#0d3236] text-[#c8f169] shadow-sm transition">عرض الكل</button>
+        <button type="button" data-admin-filter="doctors" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#f4f8f7] text-[#0c292d] hover:bg-[#e6f4f2] transition">الأطباء والتخصصات</button>
+        <button type="button" data-admin-filter="reception" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#f4f8f7] text-[#0c292d] hover:bg-[#e6f4f2] transition">موظفو الاستقبال</button>
+        <button type="button" data-admin-filter="notifications" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#f4f8f7] text-[#0c292d] hover:bg-[#e6f4f2] transition">إرسال الإشعارات</button>
+        <button type="button" data-admin-filter="partners" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#f4f8f7] text-[#0c292d] hover:bg-[#e6f4f2] transition">شركاؤنا</button>
+        <button type="button" data-admin-filter="content" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#f4f8f7] text-[#0c292d] hover:bg-[#e6f4f2] transition">الأسئلة الشائعة وآراء المرضى</button>
+      </div>
+
+      <!-- الأطباء والتخصصات -->
+      <div data-admin-section="doctors" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-5 h-5 text-[#145d5e]"></i>
+              <span>إدارة الأطباء وتفعيل / إيقاف الحسابات</span>
+            </h2>
+            <div id="doctors-list" class="space-y-3"></div>
+          </div>
+
+          <form id="add-doctor-form" class="bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="stethoscope" class="w-5 h-5 text-[#145d5e]"></i>
+                <span>إضافة طبيب جديد للعيادة</span>
+              </h2>
+              <p class="text-[11px] text-slate-500 mt-1">الحد الأقصى لسعر الكشف 1000 ج.م، وسنوات الخبرة بين 0 و 60 سنة.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الاسم الكامل للطبيب</label>
+                <input name="fullName" required maxlength="100" placeholder="مثال: د. كريم عادل" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">البريد الإلكتروني (لتسجيل الدخول)</label>
+                <input name="email" type="email" required maxlength="120" placeholder="doctor@medicare.com" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">كلمة المرور (6 أحرف فأكثر)</label>
+                <input name="password" type="password" required minlength="6" maxlength="64" placeholder="••••••••" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">رقم الهاتف</label>
+                <input name="phone" type="tel" required maxlength="15" pattern="[0-9+\-\s]{7,15}" placeholder="01012345678" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">التخصص الطبي</label>
+                <select name="specializationId" required class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">سعر الكشف (50-1000)</label>
+                  <input name="fee" type="number" min="50" max="1000" step="10" value="300" required class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">سنوات الخبرة (0-60)</label>
+                  <input name="years" type="number" min="0" max="60" value="5" required class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0d3236] hover:bg-[#145d5e] text-[#c8f169] text-xs font-extrabold shadow-sm">إضافة الطبيب</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-[#145d5e]"></i>
+              <span>إدارة التخصصات الطبية (<span id="specs-count">0</span>)</span>
+            </h2>
+
+            <form id="add-spec-form" class="space-y-2.5 p-4 rounded-xl bg-[#f4f8f7] border border-[#dceae8]">
+              <input name="name" required maxlength="80" placeholder="اسم التخصص الجديد بالعربية" class="w-full p-2.5 rounded-lg bg-white border border-[#dceae8] text-xs font-bold" />
+              <input name="description" maxlength="200" placeholder="وصف مختصر للتخصص" class="w-full p-2.5 rounded-lg bg-white border border-[#dceae8] text-xs" />
+              <button type="submit" class="w-full py-2 rounded-xl bg-[#0d3236] hover:bg-[#145d5e] text-[#c8f169] text-xs font-bold">+ إضافة تخصص جديد</button>
+            </form>
+
+            <div id="specs-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- موظفو الاستقبال -->
+      <div data-admin-section="reception" class="bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="qr-code" class="w-5 h-5 text-[#145d5e]"></i>
+            <span>إضافة حساب موظف استقبال جديد</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">موظف الاستقبال يمتلك صلاحيات إدارة صفحة الـ QR والطابور وتنظيم المواعيد فقط دون الاطلاع على السجلات الطبية.</p>
+        </div>
+
+        <form id="add-reception-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">اسم الموظف</label>
+            <input name="fullName" required maxlength="100" placeholder="مثال: أ. مروة محمود" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+            <input name="email" type="email" required maxlength="120" placeholder="reception2@medicare.com" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">كلمة المرور</label>
+            <input name="password" type="password" required minlength="6" maxlength="64" placeholder="••••••••" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">رقم الهاتف</label>
+            <input name="phone" type="tel" maxlength="15" placeholder="01012345678" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+          </div>
+          <button type="submit" class="py-2.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold">إنشاء حساب استقبال</button>
+        </form>
+      </div>
+
+      <!-- الإشعارات -->
+      <div data-admin-section="notifications" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="notification-form" class="lg:col-span-5 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4 h-fit">
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="bell-ring" class="w-5 h-5 text-[#145d5e]"></i>
+            <span>إرسال إشعار جديد للأطباء والمرضى</span>
+          </h2>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الفئة المستهدفة</label>
+              <select name="targetRole" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold">
+                <option value="All">الجميع (المرضى والأطباء والاستقبال)</option>
+                <option value="Patient">المرضى فقط</option>
+                <option value="Doctor">الأطباء فقط</option>
+                <option value="Receptionist">موظفو الاستقبال فقط</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">عنوان الإشعار</label>
+              <input name="title" required maxlength="100" placeholder="مثال: مواعيد العيادات في الإجازات" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">نص الرسالة</label>
+              <textarea name="message" required rows="3" maxlength="350" placeholder="اكتب تفاصيل الإشعار هنا..." class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-semibold"></textarea>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0d3236] hover:bg-[#145d5e] text-[#c8f169] text-xs font-extrabold flex items-center justify-center gap-1.5">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span>إرسال الإشعار الآن</span>
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4">
+          <h2 class="text-base font-extrabold text-slate-900">الإشعارات المرسلة النشطة (<span id="notifications-count">0</span>)</h2>
+          <div id="notifications-list" class="space-y-2.5 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- الشركاء -->
+      <div data-admin-section="partners" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="partner-form" class="lg:col-span-5 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4 h-fit">
+          <input type="hidden" name="id" value="" />
+          <div class="flex justify-between items-center">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="building-2" class="w-5 h-5 text-[#145d5e]"></i>
+              <span id="partner-form-title">إضافة / تعديل شريك طبي (شركاؤنا)</span>
+            </h2>
+            <button type="button" id="partner-reset" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">تفريغ</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">اسم العيادة أو المركز الشريك</label>
+              <input name="name" required maxlength="100" placeholder="مثال: مركز النخبة الطبي" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الوصف المختصر / الوسم</label>
+              <input name="tag" required maxlength="80" placeholder="مثال: شريك طبي معتمد" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الأيقونة</label>
+              <select name="icon" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold">
+                <option value="building-2">مبنى عيادة</option>
+                <option value="heart-pulse">قلب ونبض</option>
+                <option value="stethoscope">سماعة طبية</option>
+                <option value="bone">عظام ومفاصل</option>
+                <option value="activity">تحاليل ومختبر</option>
+                <option value="baby">أطفال</option>
+                <option value="sparkles">جلدية وتجميل</option>
+                <option value="shield-check">اعتماد طبي</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0d3236] hover:bg-[#145d5e] text-[#c8f169] text-xs font-extrabold">حفظ الشريك</button>
+        </form>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4">
+          <h2 class="text-base font-extrabold text-slate-900">العيادات الشريكة المعروضة في الصفحة الرئيسية (<span id="partners-count">0</span>)</h2>
+          <div id="partners-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- الأسئلة الشائعة وآراء المرضى -->
+      <div data-admin-section="content" class="space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form id="faq-form" class="lg:col-span-5 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4 h-fit">
+            <input type="hidden" name="id" value="" />
+            <div class="flex justify-between items-center">
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="help-circle" class="w-5 h-5 text-[#145d5e]"></i>
+                <span>إضافة / تعديل سؤال شائع</span>
+              </h2>
+              <button type="button" id="faq-reset" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">تفريغ</button>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">السؤال</label>
+                <input name="question" required maxlength="200" placeholder="اكتب السؤال الشائع..." class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الإجابة</label>
+                <textarea name="answer" required rows="3" maxlength="600" placeholder="اكتب الإجابة الواضحة..." class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-semibold"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0d3236] hover:bg-[#145d5e] text-[#c8f169] text-xs font-extrabold">حفظ السؤال</button>
+          </form>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-3">
+            <h2 class="text-base font-extrabold text-slate-900">الأسئلة الشائعة الحالية (<span id="faqs-count">0</span>)</h2>
+            <div id="faqs-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form id="testimonial-form" class="lg:col-span-5 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-4 h-fit">
+            <input type="hidden" name="id" value="" />
+            <div class="flex justify-between items-center">
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="star" class="w-5 h-5 text-amber-500"></i>
+                <span>إضافة / تعديل رأي مريض</span>
+              </h2>
+              <button type="button" id="testimonial-reset" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">تفريغ</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">اسم المريض</label>
+                <input name="name" required maxlength="80" placeholder="مثال: أ. كريم محمد" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الصفة / العيادة</label>
+                <input name="role" required maxlength="80" placeholder="مثال: مريض بعيادة القلب" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الوسم</label>
+                <input name="tag" required maxlength="60" placeholder="مثال: تجربة الطابور الذكي" class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">التقييم (1 إلى 5)</label>
+                <input name="rating" type="number" min="1" max="5" step="0.1" value="5.0" required class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-bold" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">نص التقييم</label>
+                <textarea name="quote" required rows="3" maxlength="400" placeholder="اكتب رأي المريض هنا..." class="w-full p-2.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] font-semibold"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0d3236] hover:bg-[#145d5e] text-[#c8f169] text-xs font-extrabold">حفظ التقييم</button>
+          </form>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#dceae8] space-y-3">
+            <h2 class="text-base font-extrabold text-slate-900">آراء المرضى المعروضة حالياً (<span id="testimonials-count">0</span>)</h2>
+            <div id="testimonials-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div data-shell="footer"></div>
+  <div data-shell="bot"></div>
+
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/medicare-icons.js"></script>
+  <script src="assets/js/medicare-qr.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/lib/three.min.js"></script>
+  <script src="assets/js/medicare-bot3d.js"></script>
+  <script>
+    (function () {
+      var user = MC.guard(['Admin']);
+      if (!user) return;
+
+      var db = MC.db;
+
+      function refresh() { window.location.reload(); }
+
+      /* ============ المؤشرات ============ */
+      var content = db.content();
+      document.getElementById('kpi-appointments').textContent = db.appointments().length;
+      document.getElementById('kpi-doctors').textContent = db.doctors().length;
+      document.getElementById('kpi-active').textContent = db.doctors().filter(function (d) { return d.active; }).length + ' نشط حالياً';
+      document.getElementById('kpi-patients').textContent = db.patients().length;
+      document.getElementById('kpi-content').textContent = content.notifications.length + ' / ' + content.partners.length;
+      document.getElementById('kpi-content-sub').textContent = content.faqs.length + ' سؤال • ' + content.testimonials.length + ' تقييم';
+
+      /* ============ فلاتر الأقسام ============ */
+      var btns = document.querySelectorAll('.admin-tab-btn');
+      var sections = document.querySelectorAll('[data-admin-section]');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-admin-filter');
+          btns.forEach(function (b) {
+            b.classList.remove('bg-[#0d3236]', 'text-[#c8f169]', 'shadow-sm');
+            b.classList.add('bg-[#f4f8f7]', 'text-[#0c292d]');
+          });
+          btn.classList.add('bg-[#0d3236]', 'text-[#c8f169]', 'shadow-sm');
+          btn.classList.remove('bg-[#f4f8f7]', 'text-[#0c292d]');
+          sections.forEach(function (sec) {
+            if (target === 'all' || sec.getAttribute('data-admin-section') === target) sec.classList.remove('hidden');
+            else sec.classList.add('hidden');
+          });
+        });
+      });
+
+      /* ============ الأطباء ============ */
+      document.getElementById('doctors-list').innerHTML = db.doctors().map(function (doc) {
+        return '<div class="p-4 rounded-xl bg-[#f4f8f7] border border-[#dceae8] flex flex-wrap justify-between items-center gap-3">' +
+            '<div>' +
+              '<div class="text-sm font-extrabold text-slate-900">' + MC.esc(doc.name) + ' — <span class="text-[#0f4d52]">' + MC.esc(db.specializationName(doc.specializationId)) + '</span></div>' +
+              '<div class="text-xs text-slate-500 mt-0.5">خبرة ' + doc.years + ' سنوات • الكشف: ' + MC.money(doc.fee) + ' • هاتف: ' + MC.esc(doc.phone || '-') + '</div>' +
+            '</div>' +
+            '<button type="button" data-toggle-doctor="' + doc.id + '" class="px-3.5 py-2 rounded-xl text-xs font-bold ' +
+              (doc.active ? 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100' : 'bg-emerald-600 text-white hover:bg-emerald-700') + '">' +
+              (doc.active ? 'إيقاف مؤقت' : 'تفعيل الحساب') + '</button>' +
+          '</div>';
+      }).join('');
+
+      document.querySelectorAll('[data-toggle-doctor]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var result = await db.toggleDoctor(btn.getAttribute('data-toggle-doctor'));
+          if (!result.ok) { MC.toast(result.error, 'error'); return; }
+          MC.toast(result.active ? 'تم تفعيل حساب الطبيب.' : 'تم إيقاف حساب الطبيب مؤقتاً.');
+          setTimeout(refresh, 700);
+        });
+      });
+
+      var specSelect = document.querySelector('#add-doctor-form select[name="specializationId"]');
+      specSelect.innerHTML = db.specializations().map(function (s) {
+        return '<option value="' + s.id + '">' + MC.esc(s.name) + '</option>';
+      }).join('');
+
+      document.getElementById('add-doctor-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var result = await db.addDoctor({
+          fullName: f.fullName.value.trim(),
+          email: f.email.value.trim(),
+          password: f.password.value,
+          phone: f.phone.value.trim(),
+          specializationId: f.specializationId.value,
+          fee: f.fee.value,
+          years: f.years.value
+        });
+        if (!result.ok) { MC.toast(result.error, 'error'); return; }
+        MC.toast('تمت إضافة الطبيب ' + result.doctor.name + ' للعيادة.');
+        setTimeout(refresh, 800);
+      });
+
+      /* ============ التخصصات ============ */
+      document.getElementById('specs-count').textContent = db.specializations().length;
+      document.getElementById('specs-list').innerHTML = db.specializations().map(function (s) {
+        var count = db.doctors().filter(function (d) { return d.specializationId === s.id; }).length;
+        return '<div class="p-3.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] flex justify-between items-center gap-2">' +
+            '<div>' +
+              '<div class="text-xs font-extrabold text-slate-900">' + MC.esc(s.name) + ' <span class="text-[#145d5e]">(' + count + ' أطباء)</span></div>' +
+              '<div class="text-[11px] text-slate-500">' + MC.esc(s.description) + '</div>' +
+            '</div>' +
+            '<button type="button" data-delete-spec="' + s.id + '" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="حذف التخصص">' +
+              '<i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+          '</div>';
+      }).join('');
+
+      document.getElementById('add-spec-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var result = await db.addSpecialization({ name: f.name.value.trim(), description: f.description.value.trim() });
+        if (!result.ok) { MC.toast(result.error, 'error'); return; }
+        MC.toast('تمت إضافة التخصص.');
+        setTimeout(refresh, 700);
+      });
+
+      document.querySelectorAll('[data-delete-spec]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var result = await db.deleteSpecialization(btn.getAttribute('data-delete-spec'));
+          if (!result.ok) { MC.toast(result.error, 'error'); return; }
+          MC.toast('تم حذف التخصص.');
+          setTimeout(refresh, 700);
+        });
+      });
+
+      /* ============ موظف الاستقبال ============ */
+      document.getElementById('add-reception-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var result = await db.addReceptionist({
+          fullName: f.fullName.value.trim(),
+          email: f.email.value.trim(),
+          password: f.password.value,
+          phone: f.phone.value.trim()
+        });
+        if (!result.ok) { MC.toast(result.error, 'error'); return; }
+        MC.toast('تم إنشاء حساب موظف الاستقبال.');
+        f.reset();
+      });
+
+      /* ============ الإشعارات ============ */
+      function renderNotifications() {
+        var list = db.content().notifications;
+        document.getElementById('notifications-count').textContent = list.length;
+        document.getElementById('notifications-list').innerHTML = list.map(function (n) {
+          var label = ({ Patient: 'المرضى', Doctor: 'الأطباء', Receptionist: 'الاستقبال' })[n.target] || 'الجميع';
+          return '<div class="p-3.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] flex justify-between items-start gap-3">' +
+              '<div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="px-2 py-0.5 rounded-md bg-[#e6f4f2] text-[#0c3d41] border border-[#cbe3df] text-[10px] font-extrabold">' + label + '</span>' +
+                  '<span class="text-xs font-extrabold text-slate-900">' + MC.esc(n.title) + '</span>' +
+                '</div>' +
+                '<p class="text-xs text-slate-600 mt-1">' + MC.esc(n.message) + '</p>' +
+                '<div class="text-[10px] text-slate-400 mt-1">' + MC.esc(n.createdAt) + '</div>' +
+              '</div>' +
+              '<button type="button" data-delete-notification="' + MC.esc(n.id) + '" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="حذف الإشعار">' +
+                '<i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+            '</div>';
+        }).join('');
+
+        document.querySelectorAll('[data-delete-notification]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            await db.deleteNotification(btn.getAttribute('data-delete-notification'));
+            renderNotifications();
+            MC.hydrate(document);
+          });
+        });
+      }
+      renderNotifications();
+
+      document.getElementById('notification-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var result = await db.sendNotification({
+          targetRole: f.targetRole.value,
+          title: f.title.value.trim(),
+          message: f.message.value.trim()
+        });
+        if (!result.ok) { MC.toast(result.error, 'error'); return; }
+        MC.toast('تم إرسال الإشعار.');
+        f.reset();
+        renderNotifications();
+        MC.hydrate(document);
+      });
+
+      /* ============ الشركاء ============ */
+      function renderPartners() {
+        var list = db.content().partners;
+        document.getElementById('partners-count').textContent = list.length;
+        document.getElementById('partners-list').innerHTML = list.map(function (p) {
+          return '<div class="p-3.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] flex justify-between items-center gap-2">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<div class="w-9 h-9 rounded-lg bg-[#e6f4f2] text-[#0f4d52] border border-[#cbe3df] flex items-center justify-center shrink-0">' +
+                  '<i data-lucide="' + MC.esc(p.icon) + '" class="w-4 h-4"></i></div>' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-extrabold text-slate-900 truncate">' + MC.esc(p.name) + '</div>' +
+                  '<div class="text-[11px] text-slate-500 truncate">' + MC.esc(p.tag) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" data-edit-partner="' + MC.esc(p.id) + '" class="p-1.5 rounded-lg text-[#0f4d52] hover:bg-[#e6f4f2]" title="تعديل"><i data-lucide="edit-3" class="w-4 h-4"></i></button>' +
+                '<button type="button" data-delete-partner="' + MC.esc(p.id) + '" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+
+        document.querySelectorAll('[data-edit-partner]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var partner = db.content().partners.filter(function (p) { return p.id === btn.getAttribute('data-edit-partner'); })[0];
+            if (!partner) return;
+            var form = document.getElementById('partner-form');
+            form.id.value = partner.id;
+            form.name.value = partner.name;
+            form.tag.value = partner.tag;
+            form.icon.value = partner.icon || 'building-2';
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+
+        document.querySelectorAll('[data-delete-partner]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            await db.deletePartner(btn.getAttribute('data-delete-partner'));
+            renderPartners();
+            MC.hydrate(document);
+          });
+        });
+      }
+      renderPartners();
+
+      document.getElementById('partner-reset').addEventListener('click', function () {
+        document.getElementById('partner-form').reset();
+        document.getElementById('partner-form').id.value = '';
+      });
+
+      document.getElementById('partner-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        await db.savePartner({ id: f.id.value, name: f.name.value.trim(), tag: f.tag.value.trim(), icon: f.icon.value });
+        MC.toast('تم حفظ بيانات الشريك.');
+        f.reset();
+        f.id.value = '';
+        renderPartners();
+        MC.hydrate(document);
+      });
+
+      /* ============ الأسئلة الشائعة ============ */
+      function renderFaqs() {
+        var list = db.content().faqs;
+        document.getElementById('faqs-count').textContent = list.length;
+        document.getElementById('faqs-list').innerHTML = list.map(function (faq) {
+          return '<div class="p-4 rounded-xl bg-[#f4f8f7] border border-[#dceae8] flex justify-between items-start gap-3">' +
+              '<div class="space-y-1">' +
+                '<div class="text-xs font-extrabold text-slate-900">' + MC.esc(faq.question) + '</div>' +
+                '<p class="text-xs text-slate-600 leading-relaxed">' + MC.esc(faq.answer) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" data-edit-faq="' + MC.esc(faq.id) + '" class="p-1.5 rounded-lg text-[#0f4d52] hover:bg-[#e6f4f2]" title="تعديل"><i data-lucide="edit-3" class="w-4 h-4"></i></button>' +
+                '<button type="button" data-delete-faq="' + MC.esc(faq.id) + '" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+
+        document.querySelectorAll('[data-edit-faq]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var faq = db.content().faqs.filter(function (f) { return f.id === btn.getAttribute('data-edit-faq'); })[0];
+            if (!faq) return;
+            var form = document.getElementById('faq-form');
+            form.id.value = faq.id;
+            form.question.value = faq.question;
+            form.answer.value = faq.answer;
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+
+        document.querySelectorAll('[data-delete-faq]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            await db.deleteFaq(btn.getAttribute('data-delete-faq'));
+            renderFaqs();
+            MC.hydrate(document);
+          });
+        });
+      }
+      renderFaqs();
+
+      document.getElementById('faq-reset').addEventListener('click', function () {
+        var form = document.getElementById('faq-form');
+        form.reset();
+        form.id.value = '';
+      });
+
+      document.getElementById('faq-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        await db.saveFaq({ id: f.id.value, question: f.question.value.trim(), answer: f.answer.value.trim() });
+        MC.toast('تم حفظ السؤال الشائع.');
+        f.reset();
+        f.id.value = '';
+        renderFaqs();
+        MC.hydrate(document);
+      });
+
+      /* ============ آراء المرضى ============ */
+      function renderTestimonials() {
+        var list = db.content().testimonials;
+        document.getElementById('testimonials-count').textContent = list.length;
+        document.getElementById('testimonials-list').innerHTML = list.map(function (t) {
+          return '<div class="p-4 rounded-xl bg-[#f4f8f7] border border-[#dceae8] flex justify-between items-start gap-3">' +
+              '<div class="space-y-1">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="text-xs font-extrabold text-slate-900">' + MC.esc(t.name) + '</span>' +
+                  '<span class="text-[11px] text-slate-500">(' + MC.esc(t.role) + ')</span>' +
+                  '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold">★ ' + MC.esc(t.rating) + '</span>' +
+                '</div>' +
+                '<p class="text-xs text-slate-600 leading-relaxed">"' + MC.esc(t.quote) + '"</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" data-edit-testimonial="' + MC.esc(t.id) + '" class="p-1.5 rounded-lg text-[#0f4d52] hover:bg-[#e6f4f2]" title="تعديل"><i data-lucide="edit-3" class="w-4 h-4"></i></button>' +
+                '<button type="button" data-delete-testimonial="' + MC.esc(t.id) + '" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+
+        document.querySelectorAll('[data-edit-testimonial]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var t = db.content().testimonials.filter(function (x) { return x.id === btn.getAttribute('data-edit-testimonial'); })[0];
+            if (!t) return;
+            var form = document.getElementById('testimonial-form');
+            form.id.value = t.id;
+            form.name.value = t.name;
+            form.role.value = t.role;
+            form.tag.value = t.tag;
+            form.rating.value = t.rating;
+            form.quote.value = t.quote;
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+
+        document.querySelectorAll('[data-delete-testimonial]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            await db.deleteTestimonial(btn.getAttribute('data-delete-testimonial'));
+            renderTestimonials();
+            MC.hydrate(document);
+          });
+        });
+      }
+      renderTestimonials();
+
+      document.getElementById('testimonial-reset').addEventListener('click', function () {
+        var form = document.getElementById('testimonial-form');
+        form.reset();
+        form.id.value = '';
+      });
+
+      document.getElementById('testimonial-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        await db.saveTestimonial({
+          id: f.id.value, name: f.name.value.trim(), role: f.role.value.trim(),
+          tag: f.tag.value.trim(), rating: f.rating.value, quote: f.quote.value.trim()
+        });
+        MC.toast('تم حفظ رأي المريض.');
+        f.reset();
+        f.id.value = '';
+        renderTestimonials();
+        MC.hydrate(document);
+      });
+
+      MC.hydrate(document);
+    })();
+  </script>
+</body>
+</html>

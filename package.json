@@ -1,0 +1,20 @@
+{
+  "name": "medicare-clinic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MediCare - نظام إدارة عيادات طبية (Node.js + Express + SQLite)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node src/seed.js --force"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "optionalDependencies": {
+    "better-sqlite3": "^11.7.0"
+  }
+}

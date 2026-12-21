@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a2a2e'/%3E%3Cpath d='M7 18H12.5L15 12L19 24L22 15.5L24 18H29' stroke='%23c8f169' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>الطابور الذكي | MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/medicare.css" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f8f7] text-[#0c292d] font-sans antialiased" data-active="queue.html">
+
+  <div id="mc-toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-3 max-w-md w-[calc(100vw-2.5rem)] sm:w-full pointer-events-none print:hidden"></div>
+  <div data-shell="header"></div>
+
+  <main class="flex-1">
+    <section class="mc-medora-page-banner text-white py-9">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#c8f169]/15 text-[#c8f169]">غرفة الانتظار الافتراضية</span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white mt-2">تابع دورك في الطابور لحظياً بدون انتظار مجهول</h1>
+          <p class="text-xs text-white/75 mt-1">يتم عرض أرقام التذاكر فقط بدون أسماء المرضى حفاظاً على الخصوصية التامة.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="queue.html" class="mc-glass-pill hover:bg-white/15 px-4 py-2 rounded-full text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#c8f169]"></i>
+            <span>تحديث</span>
+          </a>
+          <a href="tv.html" class="px-4 py-2 rounded-full bg-[#c8f169] hover:bg-[#d5f682] text-[#0a2a2e] text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+            <span>شاشة صالة الانتظار</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-[#dceae8] flex flex-col justify-between space-y-5">
+          <div>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold border bg-[#e6f4f2] text-[#0f4d52] border-[#cbe3df]">تسجيل الوصول بالعيادة</span>
+            <h2 class="text-base font-extrabold text-slate-900 mt-2">رمز QR لمتابعة الطابور الذكي</h2>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">امسح الرمز بكاميرا هاتفك لمتابعة ترتيب دورك مباشرة دون الحاجة للبقاء أمام مكتب الاستقبال.</p>
+
+            <div class="my-5 p-6 rounded-2xl bg-[#f4f8f7] border-2 border-dashed border-slate-300 flex flex-col items-center text-center">
+              <div id="queue-qr" class="p-3 bg-white rounded-2xl border border-[#dceae8] shadow-sm mb-3 inline-flex items-center justify-center" data-qr-size="168"></div>
+              <div class="text-xs font-extrabold text-slate-800" id="qr-code-label"></div>
+              <div class="text-[11px] text-slate-500 mt-0.5">تذاكر الانتظار اليوم: <span id="waiting-count">0</span></div>
+            </div>
+          </div>
+          <div id="side-link"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border-2 border-[#b9dfda] shadow-lg flex flex-col justify-between space-y-5">
+          <div id="ticket-area"></div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white rounded-2xl p-5 border border-[#dceae8] space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">تذاكر اليوم (<span id="tickets-count">0</span>)</h3>
+          <div id="tickets-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div data-shell="footer"></div>
+  <div data-shell="bot"></div>
+
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/medicare-icons.js"></script>
+  <script src="assets/js/medicare-qr.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/lib/three.min.js"></script>
+  <script src="assets/js/medicare-bot3d.js"></script>
+  <script>
+    (function () {
+      var db = MC.db;
+      var user = MC.session.user();
+      var role = user ? user.role : 'Guest';
+      var tickets = db.todayTickets();
+      var waiting = tickets.filter(function (t) { return t.status === 'Waiting'; });
+      var serving = db.servingTicket();
+      var mine = user && user.role === 'Patient' ? db.ticketOfPatient(user.patientId) : null;
+      var today = MC.helpers.isoToday();
+
+      // رمز QR لمتابعة الطابور
+      var qr = document.getElementById('queue-qr');
+      qr.setAttribute('data-qr-value', window.location.origin + window.location.pathname);
+      document.getElementById('qr-code-label').textContent = 'MEDICARE-QUEUE-' + today.replace(/-/g, '');
+      document.getElementById('waiting-count').textContent = waiting.length;
+
+      document.getElementById('side-link').innerHTML = (role === 'Admin' || role === 'Doctor' || role === 'Receptionist')
+        ? '<a href="queue-desk.html" class="block w-full py-2.5 rounded-xl font-bold text-xs text-[#c8f169] text-center bg-[#0d3236] hover:bg-[#145d5e]">فتح مكتب الاستقبال وإدارة الطابور</a>'
+        : '<a href="appointments.html" class="block w-full py-2.5 rounded-xl font-bold text-xs text-[#c8f169] text-center bg-[#0d3236] hover:bg-[#145d5e]">استعراض مواعيدي</a>';
+
+      // التذكرة النشطة للمريض
+      var area = document.getElementById('ticket-area');
+      if (mine) {
+        var stCls = ({
+          Called: 'bg-blue-50 text-blue-800 border-blue-300 animate-pulse',
+          Serving: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          Completed: 'bg-slate-100 text-slate-700 border-[#dceae8]'
+        })[mine.status] || 'bg-amber-50 text-amber-800 border-amber-200';
+
+        area.innerHTML =
+          '<div>' +
+            '<div class="flex justify-between items-center pb-4 border-b border-slate-100">' +
+              '<span class="text-xs font-bold text-slate-500">التذكرة النشطة اليوم</span>' +
+              '<span class="px-3 py-1 rounded-full text-xs font-extrabold border flex items-center gap-1.5 ' + stCls + '">' +
+                '<i data-lucide="clock" class="w-3.5 h-3.5"></i><span>' + MC.ar.queue(mine.status) + '</span></span>' +
+            '</div>' +
+            '<div class="my-5 py-6 px-4 rounded-2xl border text-center bg-[#e6f4f2] text-[#0f4d52] border-[#cbe3df]">' +
+              '<div class="text-xs font-bold opacity-80 mb-1">رقم التذكرة</div>' +
+              '<div class="text-5xl font-extrabold tracking-wider">' + mine.code + '</div>' +
+              '<div class="text-xs font-bold text-slate-800 mt-2">' + MC.esc(db.specializationName(db.doctor(mine.doctorId).specializationId)) + ' • ' + MC.esc(db.doctorName(mine.doctorId)) + '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-4">' +
+              '<div class="p-4 rounded-xl bg-[#f4f8f7] border border-[#dceae8] text-center">' +
+                '<div class="text-xs font-bold text-slate-500 mb-1">الكشف الجاري الآن</div>' +
+                '<div class="text-2xl font-extrabold text-slate-900">' + (serving ? serving.code : '--') + '</div>' +
+              '</div>' +
+              '<div class="p-4 rounded-xl bg-[#f4f8f7] border border-[#dceae8] text-center">' +
+                '<div class="text-xs font-bold text-slate-500 mb-1">وقت الانتظار التقريبي</div>' +
+                '<div class="text-2xl font-extrabold text-[#145d5e]">~' + db.estimatedWait(mine) + ' دقيقة</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pt-3 border-t border-slate-100 text-xs text-slate-500 font-semibold">وقت تسجيل الوصول: ' + MC.time12(mine.checkInTime) + '</div>';
+      } else {
+        area.innerHTML =
+          '<div class="my-auto text-center py-10 space-y-3">' +
+            '<div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">' +
+              '<i data-lucide="ticket" class="w-7 h-7"></i>' +
+            '</div>' +
+            '<h3 class="text-base font-extrabold text-slate-800">لا توجد تذاكر طابور نشطة اليوم بعد</h3>' +
+            '<p class="text-xs text-slate-500">عند قيام موظف الاستقبال أو الطبيب بتسجيل حضورك لحجز اليوم ستظهر التذكرة هنا فوراً.</p>' +
+          '</div>';
+      }
+
+      // قائمة تذاكر اليوم
+      document.getElementById('tickets-count').textContent = tickets.length;
+      document.getElementById('tickets-list').innerHTML = tickets.length
+        ? tickets.map(function (t) {
+            var isMine = mine && mine.id === t.id;
+            return '<div class="p-3 rounded-xl border flex justify-between items-center text-xs font-bold ' +
+              (isMine ? 'bg-[#e6f4f2] border-[#9ec8c3]' : 'bg-[#f4f8f7] border-[#dceae8]') + '">' +
+              '<span>' + t.code + '</span>' +
+              '<span class="text-[11px] text-slate-600">' + MC.ar.queue(t.status) + '</span>' +
+            '</div>';
+          }).join('')
+        : '<p class="text-xs text-slate-400">لا توجد تذاكر مصدرة اليوم.</p>';
+
+      MC.hydrate(document);
+    })();
+  </script>
+</body>
+</html>

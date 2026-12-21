@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a2a2e'/%3E%3Cpath d='M7 18H12.5L15 12L19 24L22 15.5L24 18H29' stroke='%23c8f169' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>المواعيد والحجوزات | MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/medicare.css" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f8f7] text-[#0c292d] font-sans antialiased" data-active="appointments.html">
+
+  <div id="mc-toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-3 max-w-md w-[calc(100vw-2.5rem)] sm:w-full pointer-events-none print:hidden"></div>
+  <div data-shell="header"></div>
+
+  <main class="flex-1">
+    <section class="mc-medora-page-banner text-white py-9">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#c8f169]/15 text-[#c8f169]">سجل الحجوزات — <span id="role-label"></span></span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white mt-2">المواعيد القادمة والسابقة</h1>
+          <p class="text-xs text-white/75 mt-1">متابعة وتنظيم جميع مواعيد العيادات وحالات الحضور.</p>
+        </div>
+        <div id="banner-cta"></div>
+      </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div id="status-tabs" class="flex flex-wrap gap-2"></div>
+      <div id="appointments-list" class="space-y-4"></div>
+    </div>
+  </main>
+
+  <div data-shell="footer"></div>
+  <div data-shell="bot"></div>
+
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/medicare-icons.js"></script>
+  <script src="assets/js/medicare-qr.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/lib/three.min.js"></script>
+  <script src="assets/js/medicare-bot3d.js"></script>
+  <script>
+    (function () {
+      var user = MC.guard(['Patient', 'Doctor', 'Receptionist', 'Admin']);
+      if (!user) return;
+
+      var db = MC.db;
+      var role = user.role;
+      var statuses = [
+        ['All', 'جميع المواعيد'],
+        ['Scheduled', 'مؤكد'],
+        ['CheckedIn', 'حضر بالطابور'],
+        ['Completed', 'مكتمل'],
+        ['Cancelled', 'ملغي']
+      ];
+      var current = MC.param('status') || 'All';
+
+      document.getElementById('role-label').textContent = MC.ar.role(role);
+
+      var cta = document.getElementById('banner-cta');
+      if (role === 'Patient') {
+        cta.innerHTML = '<a href="doctors.html" class="px-5 py-2.5 rounded-full font-extrabold text-xs text-[#0a2a2e] shadow-md flex items-center gap-1.5 bg-[#c8f169] hover:bg-[#d5f682] transition">' +
+          '<i data-lucide="calendar-plus" class="w-4 h-4"></i><span>حجز موعد جديد</span></a>';
+      } else if (role === 'Receptionist') {
+        cta.innerHTML = '<a href="queue-desk.html" class="px-5 py-2.5 rounded-full font-extrabold text-xs text-[#0a2a2e] shadow-md flex items-center gap-1.5 bg-[#c8f169] hover:bg-[#d5f682] transition">' +
+          '<i data-lucide="qr-code" class="w-4 h-4"></i><span>فتح مكتب الطابور والـ QR</span></a>';
+      }
+
+      document.getElementById('status-tabs').innerHTML = statuses.map(function (s) {
+        var active = current === s[0];
+        var cls = active
+          ? 'px-4 py-2 rounded-full text-xs font-bold transition bg-[#0d3236] text-[#c8f169] shadow-sm'
+          : 'px-4 py-2 rounded-full text-xs font-bold transition bg-white border border-[#dceae8] text-[#0c292d] hover:bg-[#eaf6f4]';
+        return '<a href="appointments.html?status=' + s[0] + '" class="' + cls + '">' + s[1] + '</a>';
+      }).join('');
+
+      var list = db.appointmentsFor(user);
+      if (current !== 'All') {
+        list = list.filter(function (a) { return a.status === current; });
+      }
+
+      var wrap = document.getElementById('appointments-list');
+      if (!list.length) {
+        wrap.innerHTML = '<div class="bg-white rounded-2xl p-12 border border-[#dceae8] text-center space-y-3">' +
+            '<div class="text-base font-extrabold text-slate-700">لا توجد مواعيد في هذا التصنيف حالياً</div>' +
+            (role === 'Patient' ? '<a href="doctors.html" class="inline-block px-5 py-2.5 rounded-xl bg-[#0d3236] text-[#c8f169] text-xs font-bold">احجز موعدك الأول الآن</a>' : '') +
+          '</div>';
+        MC.hydrate(document);
+        return;
+      }
+
+      var statusClass = {
+        Scheduled: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        CheckedIn: 'bg-blue-50 text-blue-800 border-blue-200',
+        Completed: 'bg-slate-100 text-slate-700 border-slate-300',
+        Cancelled: 'bg-rose-50 text-rose-800 border-rose-200'
+      };
+
+      wrap.innerHTML = list.map(function (apt) {
+        var actions = '';
+
+        if ((role === 'Admin' || role === 'Doctor' || role === 'Receptionist') && apt.status === 'Scheduled' && apt.date === MC.helpers.isoToday()) {
+          actions += '<button type="button" data-checkin="' + apt.id + '" class="px-4 py-2 rounded-full text-xs font-extrabold text-[#0a2a2e] bg-[#c8f169] hover:bg-[#d5f682] flex items-center gap-1.5 shadow-sm transition">' +
+            '<i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>تسجيل حضور وإصدار تذكرة</span></button>';
+        }
+        if (role === 'Doctor' && (apt.status === 'Scheduled' || apt.status === 'CheckedIn')) {
+          actions += '<a href="workspace.html?appointmentId=' + apt.id + '" class="px-4 py-2 rounded-xl text-xs font-bold text-[#c8f169] bg-[#0d3236] hover:bg-[#145d5e] flex items-center gap-1.5">' +
+            '<i data-lucide="stethoscope" class="w-3.5 h-3.5"></i><span>توثيق الكشف والروشتة</span></a>';
+        }
+        if (apt.status === 'CheckedIn') {
+          actions += '<a href="queue.html" class="px-4 py-2 rounded-xl text-xs font-bold text-[#c8f169] bg-[#0d3236] hover:bg-[#145d5e] flex items-center gap-1.5">' +
+            '<i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>متابعة الطابور الحي</span></a>';
+        }
+        if (apt.status === 'Completed' && role !== 'Receptionist') {
+          actions += '<a href="records.html' + (role === 'Patient' ? '' : '?patientId=' + apt.patientId) + '" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 flex items-center gap-1.5">' +
+            '<i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>السجل الطبي</span></a>';
+          actions += '<a href="prescriptions.html' + (role === 'Patient' ? '' : '?patientId=' + apt.patientId) + '" class="px-3.5 py-2 rounded-xl text-xs font-bold border bg-[#e6f4f2] text-[#0f4d52] border-[#cbe3df] flex items-center gap-1.5">' +
+            '<i data-lucide="pill" class="w-3.5 h-3.5"></i><span>الروشتة</span></a>';
+        }
+        if (apt.status === 'Scheduled') {
+          actions += '<button type="button" data-cancel="' + apt.id + '" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">إلغاء الموعد</button>';
+        }
+
+        return '<div class="bg-white rounded-2xl p-6 border border-[#dceae8] flex flex-wrap justify-between items-center gap-4 hover:shadow-sm transition">' +
+            '<div class="space-y-2">' +
+              '<div class="flex flex-wrap items-center gap-2.5">' +
+                '<span class="px-3 py-1 rounded-full text-xs font-extrabold border ' + (statusClass[apt.status] || 'bg-amber-50 text-amber-800 border-amber-200') + '">' + MC.ar.appt(apt.status) + '</span>' +
+                '<span class="text-xs font-bold text-slate-400">رقم الحجز: #' + apt.id + '</span>' +
+                (apt.queueNumber ? '<span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border bg-[#e6f4f2] text-[#0f4d52] border-[#cbe3df]">تذكرة الطابور: Q-' + String(apt.queueNumber).padStart(3, '0') + '</span>' : '') +
+              '</div>' +
+              '<h3 class="text-lg font-extrabold text-slate-900">' + MC.esc(db.doctorName(apt.doctorId)) + ' — <span class="text-sm text-[#145d5e]">' + MC.esc(db.specializationName(db.doctor(apt.doctorId).specializationId)) + '</span></h3>' +
+              '<div class="flex flex-wrap gap-4 text-xs text-slate-600 font-semibold">' +
+                '<span class="flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> المريض: ' + MC.esc(db.patientName(apt.patientId)) + '</span>' +
+                '<span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i> ' + MC.ar.day(apt.date) + ' ' + apt.date + '</span>' +
+                '<span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i> الوقت: ' + MC.time12(apt.start) + ' - ' + MC.time12(apt.end) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2">' + actions + '</div>' +
+          '</div>';
+      }).join('');
+
+      // تسجيل الحضور
+      document.querySelectorAll('[data-checkin]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var result = await db.checkIn(btn.getAttribute('data-checkin'));
+          if (!result.ok) { MC.toast(result.error, 'error'); return; }
+          MC.toast('تم تسجيل الحضور بنجاح! رقم تذكرة الطابور هو ' + result.ticket.code + '.');
+          setTimeout(function () { window.location.reload(); }, 900);
+        });
+      });
+
+      // إلغاء الحجز
+      document.querySelectorAll('[data-cancel]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var result = await db.cancel(btn.getAttribute('data-cancel'));
+          if (!result.ok) { MC.toast(result.error, 'error'); return; }
+          MC.toast('تم إلغاء الحجز بنجاح.');
+          setTimeout(function () { window.location.reload(); }, 900);
+        });
+      });
+
+      // رسالة نجاح الحجز
+      var bookedId = MC.param('booked');
+      if (bookedId) {
+        var booked = db.appointment(bookedId);
+        if (booked) {
+          MC.toast('تم تأكيد حجز الموعد رقم #' + booked.id + ' مع ' + db.doctorName(booked.doctorId) + ' يوم ' + booked.date + ' الساعة ' + MC.time12(booked.start) + '.');
+        }
+      }
+
+      MC.hydrate(document);
+    })();
+  </script>
+</body>
+</html>

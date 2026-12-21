@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230a2a2e'/%3E%3Cpath d='M7 18H12.5L15 12L19 24L22 15.5L24 18H29' stroke='%23c8f169' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>ملف الطبيب | MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/medicare.css" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f8f7] text-[#0c292d] font-sans antialiased" data-active="doctors.html">
+
+  <div id="mc-toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-3 max-w-md w-[calc(100vw-2.5rem)] sm:w-full pointer-events-none print:hidden"></div>
+  <div data-shell="header"></div>
+
+  <main class="flex-1">
+    <section class="mc-medora-page-banner text-white py-9">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
+        <div class="flex items-center gap-2 text-xs font-medium text-white/70">
+          <a href="doctors.html" class="hover:text-[#c8f169] transition">دليل الأطباء</a>
+          <span>/</span>
+          <span id="crumb-name" class="text-white font-bold"></span>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-[#c8f169]/15 border border-[#c8f169]/35 text-[#c8f169] flex items-center justify-center shadow-sm">
+              <i data-lucide="stethoscope" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-[#c8f169]/15 text-[#c8f169]">
+                <span id="doc-spec"></span>
+              </span>
+              <h1 id="doc-name" class="text-2xl sm:text-3xl font-bold text-white mt-1"></h1>
+              <p class="text-xs font-medium text-white/75 flex items-center gap-1.5 mt-0.5">
+                <i data-lucide="phone-call" class="w-3.5 h-3.5 text-[#c8f169]"></i>
+                <span id="doc-phone"></span>
+              </p>
+            </div>
+          </div>
+          <div class="mc-glass-pill px-5 py-3 rounded-2xl text-center">
+            <div class="text-[11px] text-white/70">سعر الكشف</div>
+            <div id="doc-fee" class="text-xl font-extrabold text-[#c8f169]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-white border border-[#dceae8]">
+              <div class="text-[11px] text-[#587276] font-semibold">سعر الكشف</div>
+              <div id="stat-fee" class="text-lg font-extrabold text-[#0c292d] mt-0.5"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-[#dceae8]">
+              <div class="text-[11px] text-[#587276] font-semibold">سنوات الخبرة</div>
+              <div id="stat-years" class="text-lg font-extrabold text-[#0c292d] mt-0.5"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-[#dceae8]">
+              <div class="text-[11px] text-[#587276] font-semibold">مدة الجلسة</div>
+              <div id="stat-slot" class="text-lg font-extrabold text-[#0c292d] mt-0.5"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-[#dceae8] space-y-4">
+            <h2 class="text-base font-extrabold text-[#0c292d] flex items-center gap-2">
+              <i data-lucide="clock" class="w-5 h-5 text-[#145d5e]"></i>
+              <span>مواعيد عمل الطبيب الأسبوعية</span>
+            </h2>
+            <div id="hours-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div id="booked-card" class="hidden bg-white rounded-3xl p-6 border border-[#dceae8] space-y-3">
+            <h2 class="text-sm font-extrabold text-[#0c292d] flex items-center gap-2">
+              <i data-lucide="calendar" class="w-4 h-4 text-[#145d5e]"></i>
+              <span>المواعيد المحجوزة حالياً لدى الطبيب</span>
+            </h2>
+            <div id="booked-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <form id="book-form" class="bg-white rounded-3xl p-6 border border-[#b9dfda] shadow-xl space-y-5">
+            <div class="pb-3 border-b border-slate-100">
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#e6f4f2] text-[#0f4d52]">حجز موعد مؤكد</span>
+              <h2 class="text-lg font-extrabold text-[#0c292d] mt-1.5">اختر تاريخ وساعة الكشف</h2>
+            </div>
+
+            <div>
+              <label id="date-label" class="block text-xs font-extrabold text-[#0c292d] mb-1.5">1. تاريخ الزيارة:</label>
+              <input id="book-date" type="date" required class="w-full p-3 rounded-xl bg-[#f4f8f7] border border-[#d5e5e3] text-xs font-bold" />
+            </div>
+
+            <div>
+              <label id="slot-label" class="block text-xs font-extrabold text-[#0c292d] mb-2">2. اختر وقت الكشف:</label>
+              <div id="slots" class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto p-1"></div>
+              <p id="slots-note" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#f4f8f7] border border-[#dceae8] text-xs flex justify-between items-center">
+              <span class="text-[#587276] font-bold">سعر الكشف:</span>
+              <span id="form-fee" class="text-base font-extrabold text-[#0c292d]"></span>
+            </div>
+
+            <div id="submit-area"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div data-shell="footer"></div>
+  <div data-shell="bot"></div>
+
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/medicare-icons.js"></script>
+  <script src="assets/js/medicare-qr.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/lib/three.min.js"></script>
+  <script src="assets/js/medicare-bot3d.js"></script>
+  <script>
+    (function () {
+      var db = MC.db;
+      var user = MC.session.user();
+      var doctor = db.doctor(MC.param('id')) || db.doctors().filter(function (d) { return d.active; })[0];
+
+      if (!doctor) {
+        document.querySelector('main').innerHTML = '<div class="max-w-xl mx-auto px-4 py-16 text-center space-y-3">' +
+          '<h1 class="text-xl font-extrabold text-[#0c292d]">الطبيب غير موجود</h1>' +
+          '<a href="doctors.html" class="inline-block px-5 py-2.5 rounded-full bg-[#c8f169] text-[#0a2a2e] text-xs font-extrabold">رجوع لدليل الأطباء</a></div>';
+        return;
+      }
+
+      var slotDuration = doctor.hours.length ? doctor.hours[0].slot : 30;
+      document.title = doctor.name + ' | MediCare';
+      document.getElementById('crumb-name').textContent = doctor.name;
+      document.getElementById('doc-name').textContent = doctor.name;
+      document.getElementById('doc-spec').textContent = db.specializationName(doctor.specializationId);
+      document.getElementById('doc-phone').textContent = doctor.phone || 'متاح بالعيادة';
+      document.getElementById('doc-fee').textContent = MC.money(doctor.fee);
+      document.getElementById('stat-fee').textContent = MC.money(doctor.fee);
+      document.getElementById('stat-years').textContent = doctor.years + ' سنة';
+      document.getElementById('stat-slot').textContent = slotDuration + ' دقيقة';
+      document.getElementById('form-fee').textContent = MC.money(doctor.fee);
+
+      var arabicDays = doctor.hours.map(function (h) { return MC.ar.dayName(h.day); }).join(' • ');
+      document.getElementById('date-label').textContent = '1. تاريخ الزيارة (أيام التواجد: ' + arabicDays + '):';
+      document.getElementById('slot-label').textContent = '2. اختر وقت الكشف (' + slotDuration + ' دقيقة):';
+
+      document.getElementById('hours-grid').innerHTML = doctor.hours.length
+        ? doctor.hours.map(function (h) {
+            return '<div class="p-3.5 rounded-2xl bg-[#f4f8f7] border border-[#dceae8] flex justify-between items-center text-xs">' +
+                '<span class="font-extrabold text-[#0c292d]">' + MC.ar.dayName(h.day) + '</span>' +
+                '<span class="font-bold text-[#145d5e]">' + MC.time12(h.start) + ' - ' + MC.time12(h.end) + '</span>' +
+              '</div>';
+          }).join('')
+        : '<p class="text-xs text-[#587276]">لم يتم تحديد مواعيد عمل لهذا الطبيب بعد.</p>';
+
+      // المواعيد المحجوزة القادمة
+      var upcoming = db.appointmentsOfDoctor(doctor.id).filter(function (a) {
+        return a.status !== 'Cancelled' && a.date >= MC.helpers.isoToday();
+      }).slice(0, 10);
+      if (upcoming.length) {
+        document.getElementById('booked-card').classList.remove('hidden');
+        document.getElementById('booked-list').innerHTML = upcoming.map(function (a) {
+          return '<span class="px-3 py-1.5 rounded-xl bg-[#f4f8f7] border border-[#dceae8] text-xs font-bold text-[#587276] line-through">' +
+            MC.ar.day(a.date) + ' ' + a.date + ' • ' + a.start + '</span>';
+        }).join('');
+      }
+
+      // أقرب يوم عمل
+      function nextWorkingDate() {
+        var days = doctor.hours.map(function (h) { return h.day; });
+        var nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+        for (var i = 0; i < 14; i++) {
+          var probe = new Date();
+          probe.setDate(probe.getDate() + i);
+          var iso = probe.getFullYear() + '-' + String(probe.getMonth() + 1).padStart(2, '0') + '-' + String(probe.getDate()).padStart(2, '0');
+          if (days.indexOf(db.dayName(iso)) !== -1) {
+            if (i > 0) return iso;
+            var todayShift = doctor.hours.filter(function (h) { return h.day === db.dayName(iso); })[0];
+            if (todayShift && nowMinutes < toMinutes(todayShift.end) - todayShift.slot) return iso;
+          }
+        }
+        return MC.helpers.isoToday();
+      }
+
+      var dateInput = document.getElementById('book-date');
+      var today = MC.helpers.isoToday();
+      dateInput.min = today;
+      dateInput.value = nextWorkingDate();
+
+      var selected = null;
+
+      function renderSlots() {
+        var date = dateInput.value;
+        var dayName = db.dayName(date);
+        // ممكن يكون للطبيب أكتر من ميعاد في نفس اليوم (صباحي ومسائي)
+        var shifts = doctor.hours.filter(function (h) { return h.day === dayName; });
+        var slotsEl = document.getElementById('slots');
+        var note = document.getElementById('slots-note');
+        var booked = db.bookedSlots(doctor.id, date);
+
+        if (!shifts.length) {
+          slotsEl.innerHTML = '';
+          note.classList.remove('hidden');
+          note.textContent = 'الطبيب لا يعمل يوم ' + MC.ar.day(date) + '. أيام العمل: ' + arabicDays + '.';
+          selected = null;
+          return;
+        }
+        note.classList.add('hidden');
+
+        var now = new Date();
+        var nowMinutes = now.getHours() * 60 + now.getMinutes();
+        var isToday = date === today;
+        var html = '';
+
+        shifts.forEach(function (shift) {
+          var startMin = toMinutes(shift.start);
+          var endMin = toMinutes(shift.end);
+          for (var t = startMin; t + shift.slot <= endMin; t += shift.slot) {
+            var start = fromMinutes(t);
+            var end = fromMinutes(t + shift.slot);
+            var taken = booked.indexOf(start) !== -1 || (isToday && t <= nowMinutes);
+            var cls = taken
+              ? 'py-2 px-2.5 rounded-xl text-xs font-extrabold border transition bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed line-through'
+              : 'doc-slot-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border transition bg-[#f4f8f7] text-[#0c292d] border-[#dceae8] hover:bg-white hover:border-[#145d5e]';
+            html += '<button type="button" data-start="' + start + '" data-end="' + end + '" class="' + cls + '"' + (taken ? ' disabled' : '') + '>' + MC.time12(start) + '</button>';
+          }
+        });
+
+        slotsEl.innerHTML = html;
+        selected = null;
+
+        slotsEl.querySelectorAll('.doc-slot-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            slotsEl.querySelectorAll('.doc-slot-btn').forEach(function (b) {
+              b.className = 'doc-slot-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border transition bg-[#f4f8f7] text-[#0c292d] border-[#dceae8] hover:bg-white hover:border-[#145d5e]';
+            });
+            btn.className = 'doc-slot-btn py-2 px-2.5 rounded-xl text-xs font-extrabold border transition bg-[#0d3236] text-[#c8f169] border-transparent shadow-sm';
+            selected = { start: btn.getAttribute('data-start'), end: btn.getAttribute('data-end') };
+          });
+        });
+      }
+
+      function toMinutes(t) { var p = t.split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+      function fromMinutes(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+
+      dateInput.addEventListener('change', renderSlots);
+      renderSlots();
+
+      // زر الحجز أو دعوة لتسجيل الدخول
+      var submitArea = document.getElementById('submit-area');
+      if (user && user.role === 'Patient') {
+        submitArea.innerHTML = '<button type="submit" class="w-full py-3.5 rounded-full font-extrabold text-sm text-[#0a2a2e] shadow-md bg-[#c8f169] hover:bg-[#d5f682] transition">تأكيد حجز الموعد الآن</button>';
+      } else {
+        submitArea.innerHTML = '<a href="login.html?next=' + encodeURIComponent('doctor.html?id=' + doctor.id) + '" class="block w-full text-center py-3.5 rounded-full font-extrabold text-sm text-[#0a2a2e] shadow-md bg-[#c8f169] hover:bg-[#d5f682] transition">سجّل الدخول كمريض لتأكيد الحجز</a>';
+      }
+
+      document.getElementById('book-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!selected) {
+          MC.toast('اختر وقت الكشف أولاً.', 'error');
+          return;
+        }
+        var result = await db.book({ doctorId: doctor.id, date: dateInput.value, start: selected.start, end: selected.end });
+        if (!result.ok) {
+          MC.toast(result.error, 'error');
+          return;
+        }
+        window.location.href = 'appointments.html?booked=' + result.appointment.id;
+      });
+
+      MC.hydrate(document);
+    })();
+  </script>
+</body>
+</html>
